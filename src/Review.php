@@ -15,6 +15,7 @@ final readonly class Review
      * @param  list<string>  $columns  The labels of the details of each user.
      * @param  list<string>  $unknownRoles  The roles in the configuration that do not exist.
      * @param  list<string>  $excludedRoles  The roles that exist but are not in the review.
+     * @param  int  $hiddenUsers  The number of users with access that are not in the review.
      * @param  bool  $partial  True if the review has only the roles of one recipient.
      */
     public function __construct(
@@ -27,6 +28,7 @@ final readonly class Review
         public array $columns = [],
         public array $unknownRoles = [],
         public array $excludedRoles = [],
+        public int $hiddenUsers = 0,
         public bool $partial = false,
     ) {}
 

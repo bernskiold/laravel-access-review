@@ -24,6 +24,7 @@ return [
     'direct_permissions' => 'Rättigheter som användare har fått direkt',
 
     'unknown_roles' => 'Dessa roller finns i konfigurationen men existerar inte: :roles. Rätta konfigurationen.',
+    'hidden_users' => '{1} :count användare till har behörighet men finns inte med i granskningen. Användaren är borttagen eller utelämnad, till exempel för att den är inaktiv. Kontrollera att användaren inte kan logga in.|[2,*] :count användare till har behörighet men finns inte med i granskningen. Användarna är borttagna eller utelämnade, till exempel för att de är inaktiva. Kontrollera att de inte kan logga in.',
     'excluded_roles' => 'Den här granskningen innehåller inte dessa roller: :roles.',
 
     'footer' => 'Skickat från :app (:environment) :date.',

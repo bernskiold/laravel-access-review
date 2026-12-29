@@ -46,8 +46,9 @@ The file only needs the settings that you change. The package uses its defaults 
 - The permissions that users have directly, and not through a role.
 - The roles that the review does not include, so that a new role is not forgotten.
 - The roles in the configuration that do not exist, for example after a role got a new name.
+- The number of users that have access but are not in the review, for example deleted users.
 
-The review does not show deleted users, because they cannot sign in. It does show inactive users. To leave them out, see [Leave users out](#leave-users-out).
+The review has the roles and the permissions of one permission system. If your application also gives access in a different way, for example through the members of a team, the review does not show that access. Then [write your own driver](#your-own-driver).
 
 ## Configuration
 
@@ -101,9 +102,9 @@ For a different channel, give the channel as the key: `'Editor' => ['slack' => '
 
 `php artisan access-review:send --dry-run` shows who gets which roles.
 
-### Leave users out
+### Change which users are in the review
 
-To leave users out of the review, for example inactive users, implement `FiltersAccessReview` on your user model. Add conditions for the users to keep:
+By default, the review shows inactive users, and does not show users with a soft delete. To change this, implement `FiltersAccessReview` on your user model. The method is a normal query scope:
 
 ```php
 use Bernskiold\LaravelAccessReview\Contracts\FiltersAccessReview;
@@ -111,14 +112,21 @@ use Illuminate\Database\Eloquent\Builder;
 
 class User extends Authenticatable implements FiltersAccessReview
 {
-    public function filterAccessReview(Builder $query): void
+    public function scopeForAccessReview(Builder $query): void
     {
         $query->where('is_active', true);
     }
 }
 ```
 
-The review does not say which users it leaves out. An inactive user keeps their roles, and has the same access again if you activate the user.
+**Only leave users out if they cannot get access.** Look at each way to sign in:
+
+- API tokens, for example from Passport or Sanctum, can work after you make a user inactive.
+- Single sign-on can restore a deleted user, and the user then has the same roles again.
+
+If deleted users can sign in again, include them with `$query->withTrashed()`.
+
+The review always gives the number of users that have access but are not in the review.
 
 ### More columns
 

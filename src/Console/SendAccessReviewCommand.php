@@ -45,6 +45,10 @@ class SendAccessReviewCommand extends Command
             $this->components->warn(__('access-review::access-review.unknown_roles', ['roles' => implode(', ', $review->unknownRoles)]));
         }
 
+        if ($review->hiddenUsers > 0) {
+            $this->components->warn(trans_choice('access-review::access-review.hidden_users', $review->hiddenUsers));
+        }
+
         if ($review->excludedRoles !== []) {
             $this->components->info(__('access-review::access-review.excluded_roles', ['roles' => implode(', ', $review->excludedRoles)]));
         }

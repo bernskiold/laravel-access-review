@@ -25,6 +25,12 @@
 </x-mail::panel>
 @endif
 
+@if ($review->hiddenUsers > 0)
+<x-mail::panel>
+{{ trans_choice('access-review::access-review.hidden_users', $review->hiddenUsers) }}
+</x-mail::panel>
+@endif
+
 @foreach ($review->roles as $role)
 @include('access-review::mail.users', ['heading' => $role, 'users' => $review->usersWithRole($role), 'withPermissions' => false])
 
