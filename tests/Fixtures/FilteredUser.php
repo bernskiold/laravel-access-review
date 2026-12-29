@@ -14,7 +14,7 @@ class FilteredUser extends User implements FiltersAccessReview
         return User::class;
     }
 
-    public function filterAccessReview(Builder $query): void
+    public function scopeForAccessReview(Builder $query): void
     {
         $query->where('is_active', true)->orWhere('email', 'always@example.com');
     }

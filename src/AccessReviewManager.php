@@ -60,6 +60,7 @@ class AccessReviewManager extends Manager
 
         $date = now($this->config->get('access-review.timezone'));
         $columns = (array) $this->config->get('access-review.columns');
+        $users = $this->users($userModel, $roles, $permissions, $columns);
 
         return new Review(
             app: (string) $this->config->get('app.name'),
@@ -68,13 +69,14 @@ class AccessReviewManager extends Manager
                 ?? $date->translatedFormat('j F Y'),
             date: $date,
             roles: $this->names($roles),
-            users: $this->users($userModel, $roles, $permissions, $columns),
+            users: $users,
             columns: array_keys($columns),
             unknownRoles: array_values(array_filter(
                 $patterns,
                 fn (string $pattern) => ! array_any($allRoles, fn (array $keys, int|string $role) => Str::is(Str::chopStart($pattern, '!'), (string) $role)),
             )),
             excludedRoles: $this->names(array_diff_key($allRoles, $roles)),
+            hiddenUsers: $this->existingUsers($userModel, $roles, $permissions) - count($users),
         );
     }
 
@@ -229,7 +231,7 @@ class AccessReviewManager extends Manager
      */
     protected function users(string $userModel, array $roles, array $permissions, array $columns): array
     {
-        $model = new $userModel;
+        $filters = is_subclass_of($userModel, FiltersAccessReview::class);
         $rolesByUser = $this->byUser($roles);
         $permissionsByUser = $this->byUser($permissions);
 
@@ -237,11 +239,7 @@ class AccessReviewManager extends Manager
             ->chunk(1000)
             ->flatMap(fn ($keys) => $userModel::query()
                 ->whereKey($keys->values()->all())
-                ->where(function (Builder $query) use ($model) {
-                    if ($model instanceof FiltersAccessReview) {
-                        $model->filterAccessReview($query);
-                    }
-                })
+                ->when($filters, fn (Builder $query) => $query->scopes(['forAccessReview']))
                 ->get())
             ->map(fn (Model $user) => new ReviewedUser(
                 id: $user->getKey(),
@@ -254,6 +252,21 @@ class AccessReviewManager extends Manager
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
             ->values()
             ->all();
+    }
+
+    /**
+     * The number of users in the database that have a role or a permission,
+     * with the deleted users and the users that the user model leaves out.
+     *
+     * @param  class-string<Model>  $userModel
+     * @param  array<string, list<int|string>>  $roles
+     * @param  array<string, list<int|string>>  $permissions
+     */
+    protected function existingUsers(string $userModel, array $roles, array $permissions): int
+    {
+        return (int) collect(array_keys($this->byUser($roles) + $this->byUser($permissions)))
+            ->chunk(1000)
+            ->sum(fn ($keys) => $userModel::query()->withoutGlobalScopes()->whereKey($keys->values()->all())->count());
     }
 
     /**

@@ -6,15 +6,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * For a user model that leaves users out of the review, for example inactive
- * users.
+ * For a user model that changes which users are in the review, for example to
+ * leave out inactive users or to include deleted users.
  */
 interface FiltersAccessReview
 {
     /**
-     * Add conditions to the query for the users to keep in the review.
+     * A query scope for the users in the review. The review only has the users
+     * that have a role or a permission, so the scope cannot add other users.
      *
      * @param  Builder<Model>  $query
      */
-    public function filterAccessReview(Builder $query): void;
+    public function scopeForAccessReview(Builder $query): void;
 }
