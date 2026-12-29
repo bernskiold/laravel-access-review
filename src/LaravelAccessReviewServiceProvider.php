@@ -5,6 +5,8 @@ namespace Bernskiold\LaravelAccessReview;
 use Bernskiold\LaravelAccessReview\Console\SendAccessReviewCommand;
 use Bernskiold\LaravelAccessReview\Enums\Frequency;
 use Composer\InstalledVersions;
+use DateTimeZone;
+use Exception;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +42,11 @@ class LaravelAccessReviewServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * A mistake in the configuration must not stop the other scheduled tasks
+     * of the application. So the package reports it, and does not schedule
+     * the review.
+     */
     protected function schedule(Schedule $schedule): void
     {
         $frequency = config('access-review.frequency');
@@ -48,13 +55,19 @@ class LaravelAccessReviewServiceProvider extends ServiceProvider
             return;
         }
 
-        $event = $schedule->command(SendAccessReviewCommand::class)
-            ->cron(Frequency::toCron($frequency, config('access-review.time')))
-            ->onOneServer();
+        try {
+            $cron = Frequency::toCron($frequency, config('access-review.time'));
+            $timezone = new DateTimeZone(config('access-review.timezone') ?? config('app.timezone'));
+        } catch (Exception $exception) {
+            report($exception);
 
-        if ($timezone = config('access-review.timezone')) {
-            $event->timezone($timezone);
+            return;
         }
+
+        $schedule->command(SendAccessReviewCommand::class)
+            ->cron($cron)
+            ->timezone($timezone)
+            ->onOneServer();
     }
 
     protected function registerPublishing(): void

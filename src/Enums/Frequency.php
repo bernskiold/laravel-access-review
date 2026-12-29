@@ -19,19 +19,20 @@ enum Frequency: string
      */
     public static function toCron(string $frequency, string $time): string
     {
-        if ($case = self::tryFrom($frequency)) {
-            return $case->cron($time);
+        $case = self::tryFrom($frequency);
+        $cron = $case?->cron($time) ?? $frequency;
+
+        if (! CronExpression::isValidExpression($cron)) {
+            throw new InvalidArgumentException($case
+                ? sprintf('The access review time "%s" is not correct. Set "access-review.time" to a time such as "08:00".', $time)
+                : sprintf(
+                    'The access review frequency "%s" is not correct. Set "access-review.frequency" to %s, or a cron expression.',
+                    $frequency,
+                    implode(', ', array_column(self::cases(), 'value')),
+                ));
         }
 
-        if (! CronExpression::isValidExpression($frequency)) {
-            throw new InvalidArgumentException(sprintf(
-                'The access review frequency "%s" is not correct. Set "access-review.frequency" to %s, or a cron expression.',
-                $frequency,
-                implode(', ', array_column(self::cases(), 'value')),
-            ));
-        }
-
-        return $frequency;
+        return $cron;
     }
 
     /**
