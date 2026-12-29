@@ -24,7 +24,8 @@ return [
     'direct_permissions' => 'Rättigheter som användare har fått direkt',
 
     'unknown_roles' => 'Dessa roller finns i konfigurationen men existerar inte: :roles. Rätta konfigurationen.',
-    'hidden_users' => '{1} :count användare till har en roll eller en rättighet men finns inte med i granskningen. Användaren är borttagen eller utelämnad, till exempel för att den är inaktiv. Kontrollera att användaren inte kan logga in.|[2,*] :count användare till har en roll eller en rättighet men finns inte med i granskningen. Användarna är borttagna eller utelämnade, till exempel för att de är inaktiva. Kontrollera att de inte kan logga in.',
+    'hidden_users' => '{1} :count användare till har en roll eller en rättighet men finns inte med i granskningen. Applikationen utelämnar användaren, till exempel för att den är inaktiv. Kontrollera att användaren inte kan logga in.|[2,*] :count användare till har en roll eller en rättighet men finns inte med i granskningen. Applikationen utelämnar användarna, till exempel för att de är inaktiva. Kontrollera att de inte kan logga in.',
+    'deleted_users' => '{1} :count borttagen användare har fortfarande en roll eller en rättighet. Användaren finns inte med i granskningen.|[2,*] :count borttagna användare har fortfarande en roll eller en rättighet. Användarna finns inte med i granskningen.',
     'excluded_roles' => 'Den här granskningen innehåller inte dessa roller: :roles.',
     'missing_recipients' => 'Behörighetsgranskningen har inga mottagare. Ange ACCESS_REVIEW_MAIL_TO, eller lägg till en mottagare i "access-review.recipients". Sätt "access-review.frequency" till null för att stoppa den schemalagda granskningen.',
     'missing_recipients_of_review' => 'Behörighetsgranskningen ":name" har inga mottagare. Lägg till en mottagare i "access-review.reviews.:name.recipients". Sätt "access-review.reviews.:name.frequency" till null för att stoppa den schemalagda granskningen.',

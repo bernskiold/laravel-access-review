@@ -101,7 +101,7 @@ it('does not show deleted users or other models with the same key', function () 
     expect(array_column(AccessReview::review()->users, 'id'))->toBe([$user->getKey()]);
 });
 
-it('counts the deleted users that have access, but not the users that do not exist', function () {
+it('counts the deleted users that have a role, but not the users that do not exist', function () {
     user('Ada Lovelace', 'Editor');
     user('Deleted Person', 'Editor')->delete();
     user('Deleted Without Access')->delete();
@@ -113,7 +113,10 @@ it('counts the deleted users that have access, but not the users that do not exi
     ]);
     config(['access-review.roles' => ['Editor']]);
 
-    expect(AccessReview::review()->hiddenUsers)->toBe(1);
+    $review = AccessReview::review();
+
+    expect($review->deletedUsers)->toBe(1)
+        ->and($review->hiddenUsers)->toBe(0);
 });
 
 it('lets the user model include deleted users and add columns', function () {
@@ -127,7 +130,8 @@ it('lets the user model include deleted users and add columns', function () {
     expect(array_column($review->users, 'details', 'name'))->toBe([
         'Ada Lovelace' => ['Roles' => '2'],
         'Deleted Person' => ['Roles' => '1'],
-    ])->and($review->hiddenUsers)->toBe(0);
+    ])->and($review->hiddenUsers)->toBe(0)
+        ->and($review->deletedUsers)->toBe(0);
 });
 
 it('uses the morph map of the user model', function () {
@@ -188,6 +192,9 @@ it('leaves out the users that the user model filters', function () {
     user('Ada Lovelace', 'Editor');
     user('Inactive Editor', 'Editor', ['is_active' => false]);
     user('Inactive Person', attributes: ['is_active' => false])->givePermissionTo('publish posts');
+    user('Deleted Editor', 'Editor')->delete();
+    user('Deleted Inactive Editor', 'Editor', ['is_active' => false])->delete();
+    user('Deleted Active Person', 'Editor')->delete();
     user('No Access', attributes: ['email' => 'always@example.com']);
 
     $review = AccessReview::review();
@@ -195,7 +202,8 @@ it('leaves out the users that the user model filters', function () {
     expect(names($review->users))->toBe(['Ada Lovelace'])
         ->and(names($review->usersWithRole('Editor')))->toBe(['Ada Lovelace'])
         ->and($review->usersWithDirectPermissions())->toBe([])
-        ->and($review->hiddenUsers)->toBe(2);
+        ->and($review->hiddenUsers)->toBe(2)
+        ->and($review->deletedUsers)->toBe(3);
 });
 
 it('writes the CSV file with the separator in the configuration', function () {

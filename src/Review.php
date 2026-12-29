@@ -15,7 +15,8 @@ final readonly class Review
      * @param  list<string>  $columns  The labels of the details of each user.
      * @param  list<string>  $unknownRoles  The roles in the configuration that do not exist.
      * @param  list<string>  $excludedRoles  The roles that exist but are not in the review.
-     * @param  int  $hiddenUsers  The number of users with a role or a permission that are not in the review.
+     * @param  int  $hiddenUsers  The number of users with a role or a permission that the user model leaves out.
+     * @param  int  $deletedUsers  The number of deleted users with a role or a permission that are not in the review.
      * @param  bool  $partial  True if the review has only the roles of one recipient.
      * @param  array<string, mixed>  $settings  The configuration of this review.
      * @param  string|null  $name  The name in the "reviews" setting.
@@ -31,6 +32,7 @@ final readonly class Review
         public array $unknownRoles = [],
         public array $excludedRoles = [],
         public int $hiddenUsers = 0,
+        public int $deletedUsers = 0,
         public bool $partial = false,
         public array $settings = [],
         public ?string $name = null,
