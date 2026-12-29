@@ -125,6 +125,7 @@ final readonly class Review
     public function toCsv(): string
     {
         $stream = fopen('php://temp', 'r+');
+        $separator = config('access-review.csv_separator');
 
         // Excel needs the byte order mark to read the file as UTF-8.
         fwrite($stream, "\u{FEFF}");
@@ -133,10 +134,10 @@ final readonly class Review
             ...$this->headers(),
             __('access-review::access-review.columns.decision'),
             __('access-review::access-review.columns.comment'),
-        ], escape: '');
+        ], $separator, escape: '');
 
         foreach ($this->rows() as $row) {
-            fputcsv($stream, [...array_map($this->withoutFormula(...), $row), '', ''], escape: '');
+            fputcsv($stream, [...array_map($this->withoutFormula(...), $row), '', ''], $separator, escape: '');
         }
 
         $csv = stream_get_contents($stream, offset: 0);
@@ -163,10 +164,11 @@ final readonly class Review
 
     /**
      * Users can often select their own name. A spreadsheet runs a value that
-     * starts with one of these characters as a formula.
+     * starts with one of these characters as a formula. If the spreadsheet
+     * uses a different separator, the part after the separator is a value too.
      */
     private function withoutFormula(string $value): string
     {
-        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'{$value}" : $value;
+        return (string) preg_replace('/(^|[,;\t])(?=[=+\-@\t\r])/', "$1'", $value);
     }
 }

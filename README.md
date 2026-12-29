@@ -137,6 +137,14 @@ If the review has no recipients, the command fails with an exception. So you see
 
 The scheduler sends the review from one server only. If you have more than one server, they must share a cache store that supports locks, for example Redis or the database.
 
+### The CSV file
+
+Excel uses the separator of the regional settings of the computer. In Sweden and in many other countries, this is a semicolon. If Excel shows each row in one column, change the separator:
+
+```dotenv
+ACCESS_REVIEW_CSV_SEPARATOR=";"
+```
+
 ### The link
 
 Set `ACCESS_REVIEW_URL` to the page where the reviewer changes the access. The review then has a button to that page:

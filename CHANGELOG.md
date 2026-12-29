@@ -9,7 +9,7 @@ This file records all the important changes to `laravel-access-review`.
 - The review shows the users of each role, and the permissions that users have directly.
 - `roles` selects the roles, with wildcards. The review names the roles that it does not include and the roles that do not exist.
 - `columns` adds attributes of the user, for example the last login.
-- The e-mail has all the users in a CSV file, with empty columns for the decisions.
+- The e-mail has all the users in a CSV file, with empty columns for the decisions. `csv_separator` changes the separator.
 - The review goes out by e-mail. To use other channels, for example Slack, extend `AccessReviewNotification`.
 - The `spatie-permission` driver reads the roles of `spatie/laravel-permission` 6, 7 and 8. `AccessReview::extend()` adds a driver.
 - `FiltersAccessReview` on the user model leaves users out of the review, for example inactive users.
