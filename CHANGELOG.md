@@ -14,4 +14,5 @@ This file records all the important changes to `laravel-access-review`.
 - The `spatie-permission` driver reads the roles of `spatie/laravel-permission` 6, 7 and 8. `AccessReview::extend()` adds a driver.
 - `FiltersAccessReview` on the user model leaves users out of the review, for example inactive users.
 - A role in `roles` can have its own recipients. They get a review with only their roles.
+- The texts are in English and Swedish.
 - `php artisan access-review:send` sends the review. `--dry-run` shows it and does not send it.
