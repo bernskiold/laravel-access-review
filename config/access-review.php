@@ -99,6 +99,13 @@ return [
     'users_per_role' => 50,
 
     /*
+     * The separator of the CSV file. Excel uses the separator of the regional
+     * settings of the computer. In Sweden and in many other countries, this
+     * is ";". With a different separator, Excel shows each row in one column.
+     */
+    'csv_separator' => env('ACCESS_REVIEW_CSV_SEPARATOR', ','),
+
+    /*
      * The notification. To change the e-mail or to support more channels, for
      * example Slack, extend this class.
      */

@@ -159,6 +159,19 @@ it('leaves out the users that the user model filters', function () {
         ->and($review->usersWithDirectPermissions())->toBe([]);
 });
 
+it('writes the CSV file with the separator in the configuration', function () {
+    config(['access-review.csv_separator' => ';']);
+    user('Lovelace; Ada', 'Editor', ['email' => 'ada@example.com']);
+
+    expect(AccessReview::review()->toCsv())->toBe("\u{FEFF}Type;Access;\"User ID\";Name;E-mail;Decision;Comment\nRole;Editor;1;\"Lovelace; Ada\";ada@example.com;;\n");
+});
+
+it('does not let a name start a formula after a different separator', function () {
+    user('Eve;=1+1', 'Editor');
+
+    expect(AccessReview::review()->toCsv())->toContain("Eve;'=1+1");
+});
+
 it('writes a CSV file that a spreadsheet can open safely', function () {
     Permission::findOrCreate('publish posts');
     user('=HYPERLINK("https://evil.test")', 'Editor', ['email' => 'eve@example.com'])->givePermissionTo('publish posts');
