@@ -49,6 +49,10 @@
 {!! __('access-review::access-review.empty_roles', ['roles' => MarkdownText::list($emptyRoles)]) !!}
 
 @endif
+@if ($review->deletedUsers > 0)
+{{ trans_choice('access-review::access-review.deleted_users', $review->deletedUsers) }}
+
+@endif
 @if ($review->excludedRoles !== [])
 {!! __('access-review::access-review.excluded_roles', ['roles' => MarkdownText::list($review->excludedRoles)]) !!}
 

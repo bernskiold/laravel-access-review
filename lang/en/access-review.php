@@ -24,7 +24,8 @@ return [
     'direct_permissions' => 'Permissions given directly to a user',
 
     'unknown_roles' => 'These roles are in the configuration, but they do not exist: :roles. Correct the configuration.',
-    'hidden_users' => '{1} :count more user has a role or a permission, but is not in this review. The user is deleted or left out, for example because the user is inactive. Make sure that the user cannot sign in.|[2,*] :count more users have a role or a permission, but are not in this review. The users are deleted or left out, for example because they are inactive. Make sure that they cannot sign in.',
+    'hidden_users' => '{1} :count more user has a role or a permission, but is not in this review. The application leaves this user out, for example because the user is inactive. Make sure that the user cannot sign in.|[2,*] :count more users have a role or a permission, but are not in this review. The application leaves these users out, for example because they are inactive. Make sure that they cannot sign in.',
+    'deleted_users' => '{1} :count deleted user still has a role or a permission. The user is not in this review.|[2,*] :count deleted users still have a role or a permission. The users are not in this review.',
     'excluded_roles' => 'This review does not include these roles: :roles.',
     'missing_recipients' => 'The access review has no recipients. Set ACCESS_REVIEW_MAIL_TO, or add a recipient to "access-review.recipients". To stop the scheduled review, set "access-review.frequency" to null.',
     'missing_recipients_of_review' => 'The access review ":name" has no recipients. Add a recipient to "access-review.reviews.:name.recipients". To stop the scheduled review, set "access-review.reviews.:name.frequency" to null.',

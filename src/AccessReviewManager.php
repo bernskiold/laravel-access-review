@@ -92,6 +92,7 @@ class AccessReviewManager extends Manager
 
         $date = now($settings['timezone']);
         $users = $this->users($userModel, $roles, $permissions, $settings);
+        [$hiddenUsers, $deletedUsers] = $this->missingUsers($userModel, $roles, $permissions, $users);
 
         return new Review(
             app: (string) ($settings['name'] ?? $this->config->get('app.name')),
@@ -107,7 +108,8 @@ class AccessReviewManager extends Manager
                 fn (string $pattern) => $this->matching($allRoles, [Str::chopStart($pattern, '!')]) === [],
             )),
             excludedRoles: $this->keys($this->sorted(array_diff_key($allRoles, $roles))),
-            hiddenUsers: $this->existingUsers($userModel, $roles, $permissions) - count($users),
+            hiddenUsers: $hiddenUsers,
+            deletedUsers: $deletedUsers,
             settings: $settings,
             name: $name,
         );
@@ -319,18 +321,37 @@ class AccessReviewManager extends Manager
     }
 
     /**
-     * The number of users in the database that have a role or a permission,
-     * with the deleted users and the users that the user model leaves out.
+     * The number of users that have a role or a permission but are not in the
+     * review: first the users that the user model leaves out, then the deleted
+     * users. A user that is not in the database does not count.
      *
      * @param  class-string<Model>  $userModel
      * @param  array<string, list<int|string>>  $roles
      * @param  array<string, list<int|string>>  $permissions
+     * @param  list<ReviewedUser>  $users  The users in the review.
+     * @return array{int, int}
      */
-    protected function existingUsers(string $userModel, array $roles, array $permissions): int
+    protected function missingUsers(string $userModel, array $roles, array $permissions, array $users): array
     {
-        return (int) collect(array_keys($this->byUser($roles) + $this->byUser($permissions)))
-            ->chunk(1000)
-            ->sum(fn ($keys) => $userModel::query()->withoutGlobalScopes()->whereKey($keys->values()->all())->count());
+        $model = new $userModel;
+        $missing = 0;
+        $deleted = 0;
+
+        $keys = array_diff(
+            array_keys($this->byUser($roles) + $this->byUser($permissions)),
+            array_column($users, 'id'),
+        );
+
+        foreach (array_chunk($keys, 1000) as $chunk) {
+            $query = $userModel::query()->withoutGlobalScopes()->whereKey($chunk);
+            $missing += $query->count();
+
+            if (method_exists($model, 'getQualifiedDeletedAtColumn')) {
+                $deleted += $query->whereNotNull($model->getQualifiedDeletedAtColumn())->count();
+            }
+        }
+
+        return [$missing - $deleted, $deleted];
     }
 
     /**
