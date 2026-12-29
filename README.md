@@ -1,0 +1,287 @@
+# Send a periodic access review
+
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/bernskiold/laravel-access-review.svg?style=flat-square)](https://packagist.org/packages/bernskiold/laravel-access-review)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/bernskiold/laravel-access-review/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/bernskiold/laravel-access-review/actions?query=workflow%3Arun-tests+branch%3Amain)
+[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/bernskiold/laravel-access-review/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/bernskiold/laravel-access-review/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
+
+A security policy often says that you must review who has access to each application. This package sends that review each quarter. It shows who has each role, and it tells the reviewer what to do.
+
+The review goes out by e-mail. The e-mail has a CSV file with all the users and with empty columns for the decisions. The reviewer fills in the file and keeps it as a record.
+
+The package has no user interface and no database tables. It does not store the reviews or the decisions.
+
+## Installation
+
+The package needs PHP 8.4 and Laravel 12 or 13. Install it with Composer:
+
+```bash
+composer require bernskiold/laravel-access-review
+```
+
+Set the recipients in your `.env` file:
+
+```dotenv
+ACCESS_REVIEW_MAIL_TO=security@example.com,cto@example.com
+```
+
+Look at the review before you send it:
+
+```bash
+php artisan access-review:send --dry-run
+```
+
+The package adds the review to the scheduler of Laravel. So the scheduler must run on your server. By default, the review goes out at 08:00 on 1 January, 1 April, 1 July and 1 October.
+
+To change more settings, publish the configuration:
+
+```bash
+php artisan vendor:publish --tag=access-review-config
+```
+
+## What the review shows
+
+- The users of each role, with the name and the e-mail address.
+- The permissions that users have directly, and not through a role.
+- The roles that the review does not include, so that a new role is not forgotten.
+- The roles in the configuration that do not exist, for example after a role got a new name.
+
+The review does not show deleted users, because they cannot sign in. It does show inactive users. To leave them out, see [Leave users out](#leave-users-out).
+
+## Configuration
+
+### The user model
+
+The package uses the user model of your application, from `auth.providers.users.model`. To use a different model, set `user_model`:
+
+```php
+'user_model' => App\Models\Admin::class,
+```
+
+The package reads the `name` and `email` attributes. Change them in `attributes`.
+
+### The roles
+
+By default, the review has all the roles. Give a list to review only some roles. Use `*` as a wildcard:
+
+```php
+'roles' => ['Super Administrator', 'admin*'],
+```
+
+The permissions that users have directly are always in the review, for all users. To leave them out, set `direct_permissions` to `false`.
+
+### Different recipients for different roles
+
+A role in the list can have its own recipients, for example the person who is responsible for it:
+
+```php
+'roles' => [
+    '*',
+    'Editor' => 'editors@example.com',
+    'finance-*' => ['cfo@example.com', 'controller@example.com'],
+],
+```
+
+Keep `*` in the list to review the other roles too. Without it, the review has only the roles that you name.
+
+For a different channel, give the channel as the key: `'Editor' => ['slack' => '#editors']`.
+
+- Each recipient gets one e-mail with only their roles, also if they have more than one role to review. The CSV file has only these roles too.
+- The addresses in `recipients` always get the full review. So a role without its own recipient is always in a review.
+- Only the full review has the permissions that users have directly, and the warnings about the configuration.
+
+`php artisan access-review:send --dry-run` shows who gets which roles.
+
+### Leave users out
+
+To leave users out of the review, for example inactive users, implement `FiltersAccessReview` on your user model. Add conditions for the users to keep:
+
+```php
+use Bernskiold\LaravelAccessReview\Contracts\FiltersAccessReview;
+use Illuminate\Database\Eloquent\Builder;
+
+class User extends Authenticatable implements FiltersAccessReview
+{
+    public function filterAccessReview(Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
+}
+```
+
+The review does not say which users it leaves out. An inactive user keeps their roles, and has the same access again if you activate the user.
+
+### More columns
+
+Add attributes of the user model to the review. The last login is useful, because it shows who does not use their access:
+
+```php
+'columns' => [
+    'Last login' => 'last_login_at',
+    'Active' => 'is_active',
+],
+```
+
+### The frequency
+
+Set `ACCESS_REVIEW_FREQUENCY` to `monthly`, `quarterly`, `half-yearly` or `yearly`. The review goes out on the first day of the period, at the time in `time`.
+
+You can also give a cron expression. This example sends the review on the 15th day of each quarter:
+
+```dotenv
+ACCESS_REVIEW_FREQUENCY="0 8 15 1,4,7,10 *"
+```
+
+An empty value stops the scheduled review. Use this on a staging server. You can still send a review with `php artisan access-review:send`.
+
+If the review has no recipients, the command fails with an exception. So you see that the review did not go out.
+
+The scheduler sends the review from one server only. If you have more than one server, they must share a cache store that supports locks, for example Redis or the database.
+
+### The link
+
+Set `ACCESS_REVIEW_URL` to the page where the reviewer changes the access. The review then has a button to that page:
+
+```dotenv
+ACCESS_REVIEW_URL=/admin/users
+```
+
+## Slack and other channels
+
+The package sends the review by e-mail. To use a different channel, extend the notification and add the method of the channel. The package sends the review to each channel in `recipients`.
+
+This example adds Slack. Install the Slack channel of Laravel:
+
+```bash
+composer require laravel/slack-notification-channel
+```
+
+Extend the notification:
+
+```php
+namespace App\Notifications;
+
+use Bernskiold\LaravelAccessReview\Notifications\AccessReviewNotification;
+use Illuminate\Notifications\Slack\BlockKit\Blocks\SectionBlock;
+use Illuminate\Notifications\Slack\SlackMessage;
+
+class SlackAccessReviewNotification extends AccessReviewNotification
+{
+    public function toSlack(object $notifiable): SlackMessage
+    {
+        $roles = array_map(
+            fn (string $role) => "• {$role}: ".count($this->review->usersWithRole($role)),
+            $this->review->roles,
+        );
+
+        return (new SlackMessage)
+            ->text($this->review->title())
+            ->headerBlock($this->review->title())
+            ->sectionBlock(fn (SectionBlock $block) => $block->text(
+                implode("\n", ['The access review is in your e-mail. Users for each role:', ...$roles])
+            ));
+    }
+}
+```
+
+Then set the notification and the recipient in the configuration:
+
+```php
+'notification' => App\Notifications\SlackAccessReviewNotification::class,
+
+'recipients' => [
+    'mail' => env('ACCESS_REVIEW_MAIL_TO'),
+    'slack' => env('ACCESS_REVIEW_SLACK_TO'),
+],
+```
+
+The recipient is a Slack channel, for example `#security`, or the URL of an incoming webhook. A Slack channel needs a bot token in `services.slack.notifications.bot_user_oauth_token`.
+
+The package skips a channel without a recipient.
+
+## Drivers
+
+A driver reads who has access from a permission system. The package has one driver, `spatie-permission`, for [spatie/laravel-permission](https://github.com/spatie/laravel-permission) 6, 7 and 8.
+
+With the teams feature of that package, the review has the roles of all the teams. It does not show in which team a user has the role.
+
+### Your own driver
+
+Implement `Driver`. Each method returns the names, and the keys of the users that have them:
+
+```php
+use Bernskiold\LaravelAccessReview\Contracts\Driver;
+
+class ColumnDriver implements Driver
+{
+    public function roles(string $userModel): array
+    {
+        return [
+            'Administrator' => $userModel::where('is_admin', true)->pluck('id')->all(),
+        ];
+    }
+
+    public function directPermissions(string $userModel): array
+    {
+        return [];
+    }
+}
+```
+
+Add the driver in a service provider, and set `ACCESS_REVIEW_DRIVER=column`:
+
+```php
+use Bernskiold\LaravelAccessReview\Facades\AccessReview;
+
+AccessReview::extend('column', fn () => new ColumnDriver);
+```
+
+## Use the review in your code
+
+```php
+use Bernskiold\LaravelAccessReview\Facades\AccessReview;
+
+$review = AccessReview::review(); // Read who has access now.
+
+$review->roles;
+$review->usersWithRole('Administrator');
+$review->usersWithDirectPermissions();
+$review->toCsv();
+
+AccessReview::send(); // Send the review now, and return it.
+```
+
+To keep a record when a review goes out, listen for the `NotificationSent` event of Laravel. The `notification` of the event has the `review`.
+
+## Change the texts
+
+```bash
+php artisan vendor:publish --tag=access-review-views
+php artisan vendor:publish --tag=access-review-translations
+```
+
+## Testing
+
+```bash
+composer test
+```
+
+## Changelog
+
+See [CHANGELOG](CHANGELOG.md).
+
+## Contributing
+
+See [CONTRIBUTING](CONTRIBUTING.md).
+
+## Security
+
+See [our security policy](SECURITY.md).
+
+## Credits
+
+- [Bernskiold](https://github.com/bernskiold)
+- [All Contributors](../../contributors)
+
+## License
+
+The MIT License (MIT). See [License File](LICENSE.md).

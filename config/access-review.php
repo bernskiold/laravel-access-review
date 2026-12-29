@@ -1,0 +1,106 @@
+<?php
+
+use Bernskiold\LaravelAccessReview\Notifications\AccessReviewNotification;
+
+return [
+
+    /*
+     * The user model. If you set null, the package uses the user model of
+     * the application (config('auth.providers.users.model')).
+     */
+    'user_model' => null,
+
+    /*
+     * The roles to review. Use "*" as a wildcard. The default reviews all the
+     * roles. The review names the roles that it does not include, and the
+     * roles in this list that do not exist.
+     *
+     * A role can have its own recipients. They get a review with only their
+     * roles. For example:
+     *
+     * '*',
+     * 'Editor' => 'editors@example.com',
+     * 'finance-*' => ['cfo@example.com', 'controller@example.com'],
+     */
+    'roles' => ['*'],
+
+    /*
+     * The recipients of the full review. "mail" is a comma-separated list of
+     * addresses, or an array.
+     *
+     * The key is the notification channel. To use more channels, for example
+     * Slack, extend the notification below and add the channel here.
+     */
+    'recipients' => [
+        'mail' => env('ACCESS_REVIEW_MAIL_TO'),
+    ],
+
+    /*
+     * How often the package sends the review: "monthly", "quarterly",
+     * "half-yearly" or "yearly". The package sends it on the first day of the
+     * period. You can also give a cron expression, for example
+     * "0 8 15 1,4,7,10 *". If you set null, the package does not schedule the
+     * review.
+     */
+    'frequency' => env('ACCESS_REVIEW_FREQUENCY', 'quarterly'),
+
+    /*
+     * The time of day and the time zone. If the time zone is null, the
+     * package uses the time zone of the application. A cron expression has
+     * its own time.
+     */
+    'time' => '08:00',
+
+    'timezone' => null,
+
+    /*
+     * The driver that reads who has access. The package has the
+     * "spatie-permission" driver. Add your own with AccessReview::extend().
+     */
+    'driver' => env('ACCESS_REVIEW_DRIVER', 'spatie-permission'),
+
+    /*
+     * If true, the review also shows the permissions that a user has directly,
+     * and not through a role. It shows them for all users, also when "roles"
+     * is a short list.
+     */
+    'direct_permissions' => true,
+
+    /*
+     * The attributes of the user model that give the name and the e-mail
+     * address.
+     */
+    'attributes' => [
+        'name' => 'name',
+        'email' => 'email',
+    ],
+
+    /*
+     * More columns in the review. The key is the label. The value is an
+     * attribute of the user model. For example:
+     *
+     * 'Last login' => 'last_login_at',
+     * 'Active' => 'is_active',
+     */
+    'columns' => [],
+
+    /*
+     * The page where the reviewer changes the access, for example
+     * "/admin/users". The review has a button to this page. If you set null,
+     * the review has no button.
+     */
+    'url' => env('ACCESS_REVIEW_URL', null),
+
+    /*
+     * The number of users that the e-mail shows for each role. The CSV file
+     * always has all the users.
+     */
+    'users_per_role' => 50,
+
+    /*
+     * The notification. To change the e-mail or to support more channels, for
+     * example Slack, extend this class.
+     */
+    'notification' => AccessReviewNotification::class,
+
+];
