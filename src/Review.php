@@ -18,6 +18,7 @@ final readonly class Review
      * @param  int  $hiddenUsers  The number of users with access that are not in the review.
      * @param  bool  $partial  True if the review has only the roles of one recipient.
      * @param  array<string, mixed>  $settings  The configuration of this review.
+     * @param  string|null  $name  The name in the "reviews" setting.
      */
     public function __construct(
         public string $app,
@@ -32,6 +33,7 @@ final readonly class Review
         public int $hiddenUsers = 0,
         public bool $partial = false,
         public array $settings = [],
+        public ?string $name = null,
     ) {}
 
     public function title(): string
@@ -65,6 +67,7 @@ final readonly class Review
             columns: $this->columns,
             partial: true,
             settings: $this->settings,
+            name: $this->name,
         );
     }
 

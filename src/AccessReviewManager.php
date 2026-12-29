@@ -109,6 +109,7 @@ class AccessReviewManager extends Manager
             excludedRoles: $this->keys($this->sorted(array_diff_key($allRoles, $roles))),
             hiddenUsers: $this->existingUsers($userModel, $roles, $permissions) - count($users),
             settings: $settings,
+            name: $name,
         );
     }
 

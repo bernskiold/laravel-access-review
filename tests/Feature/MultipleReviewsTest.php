@@ -53,13 +53,16 @@ it('makes each review with its own settings', function () {
 });
 
 it('sends all the reviews, or one review', function () {
+    $this->travelTo('2027-04-01 08:00:00');
+
     $this->artisan('access-review:send')->assertSuccessful();
 
     $emails = emailsByRecipient();
 
     expect(array_keys($emails))->toBe(['shop@example.com', 'security@example.com,cto@example.com'])
         ->and($emails['shop@example.com']->getHtmlBody())->toContain('https://app.example.com/shop/users', 'Ada Lovelace')
-        ->and($emails['security@example.com,cto@example.com']->getHtmlBody())->not->toContain('/shop/users', 'Ada Lovelace');
+        ->and($emails['security@example.com,cto@example.com']->getHtmlBody())->not->toContain('/shop/users', 'Ada Lovelace')
+        ->and($emails['shop@example.com']->getAttachments()[0]->getFilename())->toBe('access-review-shop-2027-04-01.csv');
 
     $this->artisan('access-review:send', ['review' => 'shop'])->assertSuccessful();
 

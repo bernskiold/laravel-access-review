@@ -174,6 +174,7 @@ One Laravel application can have more than one review, for example if two produc
 - A review can have each setting of the configuration file, except `reviews`. For the settings that it does not have, it uses the general settings. In this example, `warehouse` goes to `security@example.com`.
 - A setting of a review replaces the general setting. The package does not add the two lists together.
 - Each review has its own place in the scheduler.
+- The name of the CSV file has the name of the review, for example `access-review-shop-2027-01-01.csv`.
 - Each review names the roles that it does not include. So look at these lists to find a role that is in no review.
 
 `php artisan access-review:send` sends all the reviews. To send one review, add its name: `php artisan access-review:send shop`.
