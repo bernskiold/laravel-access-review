@@ -45,8 +45,9 @@ class LaravelAccessReviewServiceProvider extends ServiceProvider
 
     /**
      * A mistake in the configuration must not stop the other scheduled tasks
-     * of the application. So the package reports it, and does not schedule
-     * the review.
+     * of the application. So the package does not schedule the review, and
+     * schedules a task that reports the mistake. Each Artisan process can read
+     * the schedule, so a report here would come many times each minute.
      */
     protected function schedule(Schedule $schedule): void
     {
@@ -63,7 +64,10 @@ class LaravelAccessReviewServiceProvider extends ServiceProvider
                 $cron = Frequency::toCron($settings['frequency'], $settings['time']);
                 $timezone = new DateTimeZone($settings['timezone'] ?? config('app.timezone'));
             } catch (Exception $exception) {
-                report($exception);
+                $schedule->call(fn () => throw $exception)
+                    ->name(trim("access-review:send {$name}").": {$exception->getMessage()}")
+                    ->daily()
+                    ->onOneServer();
 
                 continue;
             }

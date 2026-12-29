@@ -190,7 +190,7 @@ ACCESS_REVIEW_FREQUENCY="0 8 15 1,4,7,10 *"
 
 An empty value stops the scheduled review. Use this on a staging server. You can still send a review with `php artisan access-review:send`.
 
-If the frequency, the time or the time zone is not correct, the package reports an exception and does not schedule the review. Your other scheduled tasks continue. `php artisan schedule:list` shows if the review is scheduled.
+If the frequency, the time or the time zone is not correct, the package does not schedule the review. Your other scheduled tasks continue. The scheduler reports an exception once a day, at midnight. `php artisan schedule:list` shows the mistake immediately.
 
 If the review has no recipients, the command fails and reports an exception. So you see that the review did not go out. If one message fails, the package still sends the other messages. Before you send the review again, remember that these recipients already have it.
 

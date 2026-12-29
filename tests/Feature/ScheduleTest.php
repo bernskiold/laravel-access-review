@@ -34,15 +34,25 @@ it('does not schedule a review without a frequency', function (?string $frequenc
     expect(scheduledReviews())->toBe([]);
 })->with([null, '']);
 
-it('reports a mistake in the schedule, and keeps the other scheduled tasks', function (string $key, string $value) {
+it('reports a mistake in the schedule once a day, and keeps the other scheduled tasks', function (string $key, string $value) {
     Exceptions::fake();
     config(["access-review.{$key}" => $value]);
 
-    app(Schedule::class)->command('inspire')->everyMinute();
+    app(Schedule::class)->call(fn () => null)->everyMinute();
 
-    expect(app(Schedule::class)->events())->toHaveCount(1)
-        ->and(scheduledReviews())->toBe([])
-        ->and(Exceptions::reported())->toHaveCount(1)
+    expect(app(Schedule::class)->events())->toHaveCount(2)
+        ->and(scheduledReviews())->toBe([]);
+
+    Exceptions::assertNothingReported();
+
+    $this->travelTo('2027-01-02 00:01:00');
+    $this->artisan('schedule:run');
+    Exceptions::assertNothingReported();
+
+    $this->travelTo('2027-01-03 00:00:00');
+    $this->artisan('schedule:run');
+
+    expect(Exceptions::reported())->toHaveCount(1)
         ->and(Exceptions::reported()[0]->getMessage())->toContain($value);
 })->with([
     ['frequency', 'quaterly'],
