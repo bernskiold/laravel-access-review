@@ -17,6 +17,10 @@ it('does not accept an unknown frequency', function () {
     Frequency::toCron('quaterly', '08:00');
 })->throws(InvalidArgumentException::class, 'quaterly');
 
+it('does not accept a time that does not exist', function () {
+    Frequency::toCron('quarterly', '25:00');
+})->throws(InvalidArgumentException::class, '25:00');
+
 it('names the period of a date', function (Frequency $frequency, string $date, string $period) {
     expect($frequency->period(CarbonImmutable::parse($date)))->toBe($period);
 })->with([
