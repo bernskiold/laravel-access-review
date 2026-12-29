@@ -12,8 +12,9 @@ return [
 
     /*
      * The roles to review. Use "*" as a wildcard. The default reviews all the
-     * roles. The review names the roles that it does not include, and the
-     * roles in this list that do not exist.
+     * roles. Use "!" to leave a role out, for example ['*', '!User']. The
+     * review names the roles that it does not include, and the roles in this
+     * list that do not exist.
      *
      * A role can have its own recipients. They get a review with only their
      * roles. For example:

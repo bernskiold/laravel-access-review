@@ -42,7 +42,16 @@ class AccessReviewManager extends Manager
         $allRoles = $this->driver()->roles($userModel);
         ksort($allRoles, SORT_NATURAL | SORT_FLAG_CASE);
 
-        $roles = array_filter($allRoles, fn (int|string $role) => Str::is($patterns, (string) $role), ARRAY_FILTER_USE_KEY);
+        $excluded = array_map(
+            fn (string $pattern) => substr($pattern, 1),
+            array_filter($patterns, fn (string $pattern) => str_starts_with($pattern, '!')),
+        );
+
+        $roles = array_filter(
+            $allRoles,
+            fn (int|string $role) => Str::is($patterns, (string) $role) && ! Str::is($excluded, (string) $role),
+            ARRAY_FILTER_USE_KEY,
+        );
 
         $permissions = $this->config->get('access-review.direct_permissions')
             ? $this->driver()->directPermissions($userModel)
@@ -63,7 +72,7 @@ class AccessReviewManager extends Manager
             columns: array_keys($columns),
             unknownRoles: array_values(array_filter(
                 $patterns,
-                fn (string $pattern) => ! array_any($allRoles, fn (array $keys, int|string $role) => Str::is($pattern, (string) $role)),
+                fn (string $pattern) => ! array_any($allRoles, fn (array $keys, int|string $role) => Str::is(Str::chopStart($pattern, '!'), (string) $role)),
             )),
             excludedRoles: $this->names(array_diff_key($allRoles, $roles)),
         );

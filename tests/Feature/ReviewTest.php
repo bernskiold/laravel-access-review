@@ -49,6 +49,22 @@ it('reviews only the roles in the configuration, and names the others', function
         ->and($review->excludedRoles)->toBe(['Customer']);
 });
 
+it('leaves out the roles with an exclamation mark', function () {
+    config(['access-review.roles' => ['!User', '*', '!guest-*', '!Ghost']]);
+
+    user('Ada Lovelace', 'Administrator')->assignRole(Role::findOrCreate('User'));
+    user('Grace Hopper', 'User');
+    user('Joan Clarke', 'guest-reader');
+
+    $review = AccessReview::review();
+
+    expect($review->roles)->toBe(['Administrator'])
+        ->and(names($review->users))->toBe(['Ada Lovelace'])
+        ->and($review->users[0]->roles)->toBe(['Administrator'])
+        ->and($review->excludedRoles)->toBe(['guest-reader', 'User'])
+        ->and($review->unknownRoles)->toBe(['!Ghost']);
+});
+
 it('shows the permissions that users have directly', function () {
     config(['access-review.roles' => ['Administrator']]);
 
