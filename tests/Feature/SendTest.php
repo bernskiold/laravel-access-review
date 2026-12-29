@@ -125,8 +125,17 @@ it('shows the review and warns about missing recipients with --dry-run', functio
 
     $this->artisan('access-review:send', ['--dry-run' => true])
         ->expectsOutputToContain('Ada Lovelace')
-        ->expectsOutputToContain('has no recipients')
+        ->expectsOutputToContain('The access review has no recipients')
         ->assertSuccessful();
 
     Notification::assertNothingSent();
+});
+
+it('warns about missing recipients in the language of the application', function () {
+    app()->setLocale('sv');
+    config(['access-review.recipients' => []]);
+
+    $this->artisan('access-review:send', ['--dry-run' => true])
+        ->expectsOutputToContain('Behörighetsgranskningen har inga mottagare')
+        ->assertSuccessful();
 });
