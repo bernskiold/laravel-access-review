@@ -17,6 +17,7 @@ final readonly class Review
      * @param  list<string>  $excludedRoles  The roles that exist but are not in the review.
      * @param  int  $hiddenUsers  The number of users with access that are not in the review.
      * @param  bool  $partial  True if the review has only the roles of one recipient.
+     * @param  array<string, mixed>  $settings  The configuration of this review.
      */
     public function __construct(
         public string $app,
@@ -30,6 +31,7 @@ final readonly class Review
         public array $excludedRoles = [],
         public int $hiddenUsers = 0,
         public bool $partial = false,
+        public array $settings = [],
     ) {}
 
     public function title(): string
@@ -62,6 +64,7 @@ final readonly class Review
             users: array_values(array_filter($users, fn (ReviewedUser $user) => $user->roles !== [])),
             columns: $this->columns,
             partial: true,
+            settings: $this->settings,
         );
     }
 
@@ -127,7 +130,7 @@ final readonly class Review
     public function toCsv(): string
     {
         $stream = fopen('php://temp', 'r+');
-        $separator = config('access-review.csv_separator');
+        $separator = $this->settings['csv_separator'] ?? ',';
 
         // Excel needs the byte order mark to read the file as UTF-8.
         fwrite($stream, "\u{FEFF}");

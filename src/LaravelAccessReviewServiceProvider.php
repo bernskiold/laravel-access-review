@@ -28,6 +28,7 @@ class LaravelAccessReviewServiceProvider extends ServiceProvider
             'Version' => InstalledVersions::getPrettyVersion('bernskiold/laravel-access-review'),
             'Driver' => config('access-review.driver'),
             'Frequency' => config('access-review.frequency') ?: 'not scheduled',
+            'Reviews' => implode(', ', array_keys((array) config('access-review.reviews'))) ?: 'one review',
         ]);
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'access-review');
@@ -49,25 +50,29 @@ class LaravelAccessReviewServiceProvider extends ServiceProvider
      */
     protected function schedule(Schedule $schedule): void
     {
-        $frequency = config('access-review.frequency');
+        $manager = $this->app->make(AccessReviewManager::class);
 
-        if (blank($frequency)) {
-            return;
+        foreach ($manager->reviews() as $name) {
+            $settings = $manager->settings($name);
+
+            if (blank($settings['frequency'])) {
+                continue;
+            }
+
+            try {
+                $cron = Frequency::toCron($settings['frequency'], $settings['time']);
+                $timezone = new DateTimeZone($settings['timezone'] ?? config('app.timezone'));
+            } catch (Exception $exception) {
+                report($exception);
+
+                continue;
+            }
+
+            $schedule->command(SendAccessReviewCommand::class, $name === null ? [] : [$name])
+                ->cron($cron)
+                ->timezone($timezone)
+                ->onOneServer();
         }
-
-        try {
-            $cron = Frequency::toCron($frequency, config('access-review.time'));
-            $timezone = new DateTimeZone(config('access-review.timezone') ?? config('app.timezone'));
-        } catch (Exception $exception) {
-            report($exception);
-
-            return;
-        }
-
-        $schedule->command(SendAccessReviewCommand::class)
-            ->cron($cron)
-            ->timezone($timezone)
-            ->onOneServer();
     }
 
     protected function registerPublishing(): void

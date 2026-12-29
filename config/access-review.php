@@ -5,6 +5,12 @@ use Bernskiold\LaravelAccessReview\Notifications\AccessReviewNotification;
 return [
 
     /*
+     * The name in the title of the review. If you set null, the package uses
+     * the name of the application (config('app.name')).
+     */
+    'name' => null,
+
+    /*
      * The user model. If you set null, the package uses the user model of
      * the application (config('auth.providers.users.model')).
      */
@@ -63,7 +69,8 @@ return [
     /*
      * If true, the review also shows the permissions that a user has directly,
      * and not through a role. It shows them for all users, also when "roles"
-     * is a short list.
+     * is a short list. To show only some permissions, give a list with the
+     * same patterns as "roles", for example ['billing.*'].
      */
     'direct_permissions' => true,
 
@@ -111,5 +118,20 @@ return [
      * example Slack, extend this class.
      */
     'notification' => AccessReviewNotification::class,
+
+    /*
+     * More than one review, for example if two applications use the same
+     * users. The key is the name for the access-review:send command. Each
+     * review uses the settings above, and replaces the settings that it has
+     * here. For example:
+     *
+     * 'shop' => [
+     *     'name' => 'Shop',
+     *     'roles' => ['shop-*'],
+     *     'direct_permissions' => ['shop.*'],
+     *     'recipients' => ['mail' => 'shop@example.com'],
+     * ],
+     */
+    'reviews' => [],
 
 ];

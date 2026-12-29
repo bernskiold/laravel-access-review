@@ -8,18 +8,41 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Formatter\OutputFormatter;
+use Throwable;
 
 #[AsCommand(name: 'access-review:send')]
 class SendAccessReviewCommand extends Command
 {
     protected $signature = 'access-review:send
+        {review? : The name of the review. Without a name, the command sends all the reviews}
         {--dry-run : Show the review here, and do not send it}';
 
     protected $description = 'Send the access review to its recipients.';
 
+    /**
+     * If one review fails, the command still sends the other reviews.
+     */
     public function handle(AccessReviewManager $manager): int
     {
-        $review = $this->option('dry-run') ? $manager->review() : $manager->send();
+        $name = $this->argument('review');
+        $status = self::SUCCESS;
+
+        foreach ($name === null ? $manager->reviews() : [$name] as $name) {
+            try {
+                $this->sendReview($manager, $name);
+            } catch (Throwable $exception) {
+                report($exception);
+                $this->components->error($exception->getMessage());
+                $status = self::FAILURE;
+            }
+        }
+
+        return $status;
+    }
+
+    protected function sendReview(AccessReviewManager $manager, ?string $name): void
+    {
+        $review = $this->option('dry-run') ? $manager->review($name) : $manager->send($name);
 
         if ($this->option('dry-run')) {
             $this->table($review->headers(), array_map(
@@ -30,7 +53,7 @@ class SendAccessReviewCommand extends Command
             $deliveries = $manager->deliveries($review);
 
             if ($deliveries === []) {
-                $this->components->warn(MissingRecipients::make()->getMessage());
+                $this->components->warn(MissingRecipients::make($name)->getMessage());
             }
 
             foreach ($deliveries as $delivery) {
@@ -58,7 +81,5 @@ class SendAccessReviewCommand extends Command
             count($review->users),
             ['title' => $review->title()],
         ));
-
-        return self::SUCCESS;
     }
 }

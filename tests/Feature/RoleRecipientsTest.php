@@ -3,24 +3,9 @@
 use Bernskiold\LaravelAccessReview\Facades\AccessReview;
 use Bernskiold\LaravelAccessReview\Notifications\AccessReviewNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use Symfony\Component\Mailer\SentMessage;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
-
-/**
- * @return array<string, Email> The recipients => the e-mail.
- */
-function emailsByRecipient(): array
-{
-    return Mail::mailer('array')->getSymfonyTransport()->messages()
-        ->map(fn (SentMessage $message) => $message->getOriginalMessage())
-        ->keyBy(fn (Email $email) => implode(',', array_map(fn (Address $address) => $address->getAddress(), $email->getTo())))
-        ->all();
-}
 
 beforeEach(function () {
     Permission::findOrCreate('publish posts');

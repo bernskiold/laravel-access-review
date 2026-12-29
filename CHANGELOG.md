@@ -15,5 +15,8 @@ This file records all the important changes to `laravel-access-review`.
 - The `spatie-permission` driver reads the roles of `spatie/laravel-permission` 6, 7 and 8. `AccessReview::extend()` adds a driver.
 - `FiltersAccessReview` on the user model changes which users are in the review, for example to leave out inactive users or to include deleted users. The review gives the number of users with access that it does not show.
 - A role in `roles` can have its own recipients. They get a review with only their roles.
+- `reviews` makes more than one review in one application, each with its own settings.
+- `direct_permissions` can be a list of permissions.
+- If one message fails, the package still sends the other messages.
 - The texts are in English and Swedish.
 - `php artisan access-review:send` sends the review. `--dry-run` shows it and does not send it.
