@@ -46,7 +46,6 @@ The file only needs the settings that you change. The package uses its defaults 
 - The permissions that users have directly, and not through a role.
 - The roles that the review does not include, so that a new role is not forgotten.
 - The roles in the configuration that do not exist, for example after a role got a new name.
-- The number of deleted users that still have a role or a permission.
 
 The review has the roles and the permissions of one permission system. If your application also gives access in a different way, for example through the members of a team, the review does not show that access. Then [write your own driver](#your-own-driver).
 
@@ -126,7 +125,7 @@ class User extends Authenticatable implements FiltersAccessReview
 
 If deleted users can sign in again, include them with `$query->withTrashed()`.
 
-`php artisan access-review:send --dry-run` shows how many users with a role or a permission you leave out. The e-mail does not show this number, because its recipient cannot check who can sign in. The e-mail gives the number of deleted users.
+`php artisan access-review:send --dry-run` shows how many users with a role or a permission you leave out, and how many deleted users still have one. The e-mail does not show these numbers, because its recipient cannot check who can sign in.
 
 ### More columns
 
