@@ -12,8 +12,10 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Manager;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use RuntimeException;
 use Spatie\Permission\PermissionRegistrar;
 use Stringable;
@@ -241,6 +243,7 @@ class AccessReviewManager extends Manager
                 ->whereKey($keys->values()->all())
                 ->when($filters, fn (Builder $query) => $query->scopes(['forAccessReview']))
                 ->get())
+            ->tap(fn (Collection $users) => $this->ensureAttributesExist($users->first(), $columns))
             ->map(fn (Model $user) => new ReviewedUser(
                 id: $user->getKey(),
                 name: $this->text(data_get($user, $this->config->get('access-review.attributes.name'))),
@@ -252,6 +255,26 @@ class AccessReviewManager extends Manager
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
             ->values()
             ->all();
+    }
+
+    /**
+     * Without this check, a mistake in the name of an attribute gives an empty
+     * column. The reviewer could then think that a user never signed in.
+     *
+     * @param  array<string, string>  $columns
+     */
+    protected function ensureAttributesExist(?Model $user, array $columns): void
+    {
+        foreach ([...array_values((array) $this->config->get('access-review.attributes')), ...array_values($columns)] as $path) {
+            $attribute = Str::before($path, '.');
+
+            if ($user !== null && ! $user->hasAttribute($attribute) && ! $user->isRelation($attribute)) {
+                throw new InvalidArgumentException(sprintf(
+                    'The user model has no "%s" attribute. Correct "access-review.columns" or "access-review.attributes".',
+                    $attribute,
+                ));
+            }
+        }
     }
 
     /**
@@ -300,6 +323,7 @@ class AccessReviewManager extends Manager
     protected function text(mixed $value): string
     {
         return match (true) {
+            $value === null, $value === '' => __('access-review::access-review.empty'),
             is_bool($value) => __('access-review::access-review.'.($value ? 'yes' : 'no')),
             $value instanceof DateTimeInterface => $value->format('Y-m-d'),
             $value instanceof BackedEnum => (string) $value->value,

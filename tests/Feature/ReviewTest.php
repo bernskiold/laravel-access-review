@@ -148,9 +148,16 @@ it('formats the columns in the configuration', function () {
 
     expect(array_column(AccessReview::review()->users, 'details'))->toBe([
         ['Last login' => '2026-12-01', 'Active' => 'Yes'],
-        ['Last login' => '', 'Active' => 'No'],
+        ['Last login' => '–', 'Active' => 'No'],
     ]);
 });
+
+it('does not accept a column that the user model does not have', function () {
+    config(['access-review.columns' => ['Last login' => 'last_logon_at']]);
+    user('Ada Lovelace', 'Editor');
+
+    AccessReview::review();
+})->throws(InvalidArgumentException::class, 'last_logon_at');
 
 it('names the period from the frequency, or gives the date', function () {
     $this->travelTo('2027-04-01 08:00:00');

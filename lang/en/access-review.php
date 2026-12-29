@@ -4,7 +4,7 @@ return [
 
     'title' => 'Access review :period: :app',
 
-    'summary' => '{0} No users have access through the roles in this review.|{1} :count user has access. Review the access of this user.|[2,*] :count users have access. Review the access of each user.',
+    'summary' => '{0} This review has no users.|{1} This review has :count user. Review the access of this user.|[2,*] This review has :count users. Review the access of each user.',
 
     'partial' => 'This review has only the roles that you review.',
 
@@ -18,8 +18,8 @@ return [
     'action' => 'Manage users',
 
     'heading' => ':name (:count)',
-    'no_users' => 'No users have this role.',
-    'more_users' => 'and :count more. The attached file has all the users.',
+    'unlisted_roles' => 'The attached file shows the users of these roles: :roles.',
+    'empty_roles' => 'No users have these roles: :roles.',
 
     'direct_permissions' => 'Permissions given directly to a user',
 
@@ -32,11 +32,9 @@ return [
     'columns' => [
         'type' => 'Type',
         'access' => 'Access',
-        'user' => 'User',
         'user_id' => 'User ID',
         'name' => 'Name',
         'email' => 'E-mail',
-        'permissions' => 'Permissions',
         'decision' => 'Decision',
         'comment' => 'Comment',
     ],
@@ -54,5 +52,6 @@ return [
 
     'yes' => 'Yes',
     'no' => 'No',
+    'empty' => '–',
 
 ];

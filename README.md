@@ -139,6 +139,14 @@ Add attributes of the user model to the review. The last login is useful, becaus
 ],
 ```
 
+Each value is an attribute or a path through a relation, for example `team.name`. A user without a value shows `–`. If the user model does not have the attribute, the review fails with an exception.
+
+For a relation or a count, add `with()` or `withCount()` in [`scopeForAccessReview()`](#change-which-users-are-in-the-review). Then the review does not run one query for each user. For a value that you calculate, add an accessor to the user model.
+
+### The size of the e-mail
+
+Gmail cuts off an e-mail that is larger than 102 kB. So the e-mail lists 100 users by default, and starts with the roles that have the fewest users. For the other roles, it only gives the number of users. The CSV file always has all the users. Change the number in `users_in_mail`.
+
 ### The frequency
 
 Set `ACCESS_REVIEW_FREQUENCY` to `monthly`, `quarterly`, `half-yearly` or `yearly`. The review goes out on the first day of the period, at the time in `time`.

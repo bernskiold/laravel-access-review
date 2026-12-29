@@ -4,7 +4,7 @@ return [
 
     'title' => 'Behörighetsgranskning :period: :app',
 
-    'summary' => '{0} Inga användare har behörighet genom rollerna i den här granskningen.|{1} :count användare har behörighet. Granska användarens behörighet.|[2,*] :count användare har behörighet. Granska varje användares behörighet.',
+    'summary' => '{0} Den här granskningen har inga användare.|{1} Den här granskningen har :count användare. Granska användarens behörighet.|[2,*] Den här granskningen har :count användare. Granska varje användares behörighet.',
 
     'partial' => 'Den här granskningen innehåller bara de roller som du granskar.',
 
@@ -18,8 +18,8 @@ return [
     'action' => 'Hantera användare',
 
     'heading' => ':name (:count)',
-    'no_users' => 'Inga användare har den här rollen.',
-    'more_users' => 'och :count till. Den bifogade filen innehåller alla användare.',
+    'unlisted_roles' => 'Den bifogade filen visar användarna i dessa roller: :roles.',
+    'empty_roles' => 'Inga användare har dessa roller: :roles.',
 
     'direct_permissions' => 'Rättigheter som användare har fått direkt',
 
@@ -32,11 +32,9 @@ return [
     'columns' => [
         'type' => 'Typ',
         'access' => 'Behörighet',
-        'user' => 'Användare',
         'user_id' => 'Användar-ID',
         'name' => 'Namn',
         'email' => 'E-post',
-        'permissions' => 'Rättigheter',
         'decision' => 'Beslut',
         'comment' => 'Kommentar',
     ],
@@ -54,5 +52,6 @@ return [
 
     'yes' => 'Ja',
     'no' => 'Nej',
+    'empty' => '–',
 
 ];
