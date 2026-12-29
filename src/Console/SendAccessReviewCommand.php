@@ -36,7 +36,7 @@ class SendAccessReviewCommand extends Command
             foreach ($deliveries as $delivery) {
                 $this->components->twoColumnDetail(
                     implode(', ', Arr::flatten($delivery['notifiable']->routes)),
-                    $delivery['review']->partial ? implode(', ', $delivery['review']->roles) : 'Full review',
+                    $delivery['review']->partial ? implode(', ', $delivery['review']->roles) : __('access-review::access-review.command.full_review'),
                 );
             }
         }
@@ -49,11 +49,10 @@ class SendAccessReviewCommand extends Command
             $this->components->info(__('access-review::access-review.excluded_roles', ['roles' => implode(', ', $review->excludedRoles)]));
         }
 
-        $this->components->info(sprintf(
-            '%s "%s" with %d user(s).',
-            $this->option('dry-run') ? 'Did not send' : 'Sent',
-            $review->title(),
+        $this->components->info(trans_choice(
+            'access-review::access-review.command.'.($this->option('dry-run') ? 'not_sent' : 'sent'),
             count($review->users),
+            ['title' => $review->title()],
         ));
 
         return self::SUCCESS;

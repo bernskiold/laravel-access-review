@@ -45,6 +45,12 @@ return [
         'permission' => 'Permission',
     ],
 
+    'command' => [
+        'full_review' => 'Full review',
+        'sent' => '{1} Sent ":title" with :count user.|[0,*] Sent ":title" with :count users.',
+        'not_sent' => '{1} Did not send ":title" with :count user.|[0,*] Did not send ":title" with :count users.',
+    ],
+
     'yes' => 'Yes',
     'no' => 'No',
 
