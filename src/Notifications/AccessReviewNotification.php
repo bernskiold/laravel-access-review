@@ -7,6 +7,7 @@ use Bernskiold\LaravelAccessReview\ReviewedUser;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 /**
  * The review, as an e-mail.
@@ -50,7 +51,7 @@ class AccessReviewNotification extends Notification
             ])
             ->attachData(
                 $this->review->toCsv(),
-                'access-review-'.$this->review->date->format('Y-m-d').'.csv',
+                Str::slug("access-review {$this->review->name} {$this->review->date->format('Y-m-d')}").'.csv',
                 ['mime' => 'text/csv'],
             );
     }
