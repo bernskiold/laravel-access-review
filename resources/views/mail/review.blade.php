@@ -31,12 +31,22 @@
 </x-mail::panel>
 @endif
 
-@foreach ($review->roles as $role)
-@include('access-review::mail.users', ['heading' => $role, 'users' => $review->usersWithRole($role), 'withPermissions' => false])
+@foreach ($groups as $group)
+@if ($group['listed'])
+## {{ MarkdownText::escape($group['heading']) }}
 
+@foreach ($group['users'] as $user)
+- **{{ MarkdownText::escape($user->name) }}** ({{ MarkdownText::escape($user->email) }}){!! MarkdownText::details($user, $group['direct']) !!}
 @endforeach
-@if ($review->usersWithDirectPermissions() !== [])
-@include('access-review::mail.users', ['heading' => __('access-review::access-review.direct_permissions'), 'users' => $review->usersWithDirectPermissions(), 'withPermissions' => true])
+
+@endif
+@endforeach
+@if ($unlisted !== [])
+{!! __('access-review::access-review.unlisted_roles', ['roles' => MarkdownText::list($unlisted)]) !!}
+
+@endif
+@if ($emptyRoles !== [])
+{!! __('access-review::access-review.empty_roles', ['roles' => MarkdownText::list($emptyRoles)]) !!}
 
 @endif
 @if ($review->excludedRoles !== [])

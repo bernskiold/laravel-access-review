@@ -93,10 +93,11 @@ return [
     'url' => env('ACCESS_REVIEW_URL', null),
 
     /*
-     * The number of users that the e-mail shows for each role. The CSV file
-     * always has all the users.
+     * The number of users that the e-mail lists. Gmail cuts off an e-mail that
+     * is larger than 102 kB. For the other roles, the e-mail only gives the
+     * number of users. The CSV file always has all the users.
      */
-    'users_per_role' => 50,
+    'users_in_mail' => 100,
 
     /*
      * The separator of the CSV file. Excel uses the separator of the regional

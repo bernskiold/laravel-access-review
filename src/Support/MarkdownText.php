@@ -2,6 +2,7 @@
 
 namespace Bernskiold\LaravelAccessReview\Support;
 
+use Bernskiold\LaravelAccessReview\ReviewedUser;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -25,6 +26,25 @@ final class MarkdownText
             fn (array $match) => '&#'.ord($match[0]).';',
             $text,
         ));
+    }
+
+    /**
+     * The details of a user, on a new line in the same list item. The hyphens
+     * of a date do not break, so that a date stays on one line.
+     */
+    public static function details(ReviewedUser $user, bool $withPermissions): HtmlString
+    {
+        $details = array_map(
+            fn (string $label, string $value) => self::escape("{$label}: ".preg_replace('/^(\d{4})-(\d{2})-(\d{2})$/', "$1\u{2011}$2\u{2011}$3", $value)),
+            array_keys($user->details),
+            $user->details,
+        );
+
+        if ($withPermissions) {
+            $details[] = self::list($user->permissions);
+        }
+
+        return new HtmlString($details === [] ? '' : "  \n  ".implode(' · ', $details));
     }
 
     /**
