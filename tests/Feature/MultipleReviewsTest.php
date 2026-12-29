@@ -70,7 +70,7 @@ it('sends the other reviews if one review fails', function () {
     Exceptions::fake();
     config(['access-review.reviews.shop.recipients' => []]);
 
-    $this->artisan('access-review:send')->expectsOutputToContain('The access review "shop" has no recipients')->assertFailed();
+    $this->artisan('access-review:send')->expectsOutputToContain('Add a recipient to "access-review.reviews.shop.recipients"')->assertFailed();
 
     expect(array_keys(emailsByRecipient()))->toBe(['security@example.com,cto@example.com'])
         ->and(Exceptions::reported())->toHaveCount(1);
