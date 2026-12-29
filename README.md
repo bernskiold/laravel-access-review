@@ -38,6 +38,8 @@ To change more settings, publish the configuration:
 php artisan vendor:publish --tag=access-review-config
 ```
 
+The file only needs the settings that you change. The package uses its defaults for the other settings.
+
 ## What the review shows
 
 - The users of each role, with the name and the e-mail address.
