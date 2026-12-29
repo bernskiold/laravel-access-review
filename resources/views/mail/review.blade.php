@@ -25,12 +25,6 @@
 </x-mail::panel>
 @endif
 
-@if ($review->hiddenUsers > 0)
-<x-mail::panel>
-{{ trans_choice('access-review::access-review.hidden_users', $review->hiddenUsers) }}
-</x-mail::panel>
-@endif
-
 @foreach ($groups as $group)
 @if ($group['listed'])
 ## {{ MarkdownText::escape($group['heading']) }}

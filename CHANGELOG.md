@@ -13,7 +13,7 @@ This file records all the important changes to `laravel-access-review`.
 - The e-mail lists the users of the smallest roles first, up to `users_in_mail`. So Gmail does not cut it off.
 - The review goes out by e-mail. To use other channels, for example Slack, extend `AccessReviewNotification`.
 - The `spatie-permission` driver reads the roles of `spatie/laravel-permission` 6, 7 and 8. `AccessReview::extend()` adds a driver.
-- `FiltersAccessReview` on the user model changes which users are in the review, for example to leave out inactive users or to include deleted users. The review gives the number of users that it leaves out, and separately the number of deleted users.
+- `FiltersAccessReview` on the user model changes which users are in the review, for example to leave out inactive users or to include deleted users. The command shows the number of users that the review leaves out. The e-mail gives the number of deleted users.
 - A role in `roles` can have its own recipients. They get a review with only their roles.
 - `reviews` makes more than one review in one application, each with its own settings.
 - `direct_permissions` can be a list of permissions.
