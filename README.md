@@ -78,7 +78,7 @@ Use `!` to leave a role out, for example a role that each new account gets:
 
 This is better than a list of the important roles, because the review then includes a new role automatically. The order of the list is not important: a role with `!` is never in the review.
 
-The permissions that users have directly are always in the review, for all users. To leave them out, set `direct_permissions` to `false`.
+The permissions that users have directly are always in the review, for all users. To leave them out, set `direct_permissions` to `false`. To show only some permissions, give a list: `'direct_permissions' => ['billing.*']`.
 
 ### Different recipients for different roles
 
@@ -147,6 +147,37 @@ For a relation or a count, add `with()` or `withCount()` in [`scopeForAccessRevi
 
 Gmail cuts off an e-mail that is larger than 102 kB. So the e-mail lists 100 users by default, and starts with the roles that have the fewest users. For the other roles, it only gives the number of users. The CSV file always has all the users. Change the number in `users_in_mail`.
 
+### More than one review
+
+One Laravel application can have more than one review, for example if two products use the same users. Give each review a name in `reviews`:
+
+```php
+'recipients' => ['mail' => 'security@example.com'],
+
+'reviews' => [
+    'shop' => [
+        'name' => 'Shop',
+        'roles' => ['shop-*'],
+        'direct_permissions' => ['shop.*'],
+        'recipients' => ['mail' => 'shop@example.com'],
+        'url' => '/shop/users',
+    ],
+    'warehouse' => [
+        'name' => 'Warehouse',
+        'roles' => ['warehouse-*'],
+        'direct_permissions' => ['warehouse.*'],
+        'frequency' => 'yearly',
+    ],
+],
+```
+
+- A review can have each setting of the configuration file, except `reviews`. For the settings that it does not have, it uses the general settings. In this example, `warehouse` goes to `security@example.com`.
+- A setting of a review replaces the general setting. The package does not add the two lists together.
+- Each review has its own place in the scheduler.
+- Each review names the roles that it does not include. So look at these lists to find a role that is in no review.
+
+`php artisan access-review:send` sends all the reviews. To send one review, add its name: `php artisan access-review:send shop`.
+
 ### The frequency
 
 Set `ACCESS_REVIEW_FREQUENCY` to `monthly`, `quarterly`, `half-yearly` or `yearly`. The review goes out on the first day of the period, at the time in `time`.
@@ -161,7 +192,7 @@ An empty value stops the scheduled review. Use this on a staging server. You can
 
 If the frequency, the time or the time zone is not correct, the package reports an exception and does not schedule the review. Your other scheduled tasks continue. `php artisan schedule:list` shows if the review is scheduled.
 
-If the review has no recipients, the command fails with an exception. So you see that the review did not go out.
+If the review has no recipients, the command fails and reports an exception. So you see that the review did not go out. If one message fails, the package still sends the other messages. Before you send the review again, remember that these recipients already have it.
 
 The scheduler sends the review from one server only. If you have more than one server, they must share a cache store that supports locks, for example Redis or the database.
 
@@ -284,6 +315,9 @@ $review->usersWithDirectPermissions();
 $review->toCsv();
 
 AccessReview::send(); // Send the review now, and return it.
+
+AccessReview::review('shop'); // If you have more than one review.
+AccessReview::send('shop');
 ```
 
 To keep a record when a review goes out, listen for the `NotificationSent` event of Laravel. The `notification` of the event has the `review`.

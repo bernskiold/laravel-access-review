@@ -80,7 +80,7 @@ class AccessReviewNotification extends Notification
         $sizes = array_map(fn (array $group) => count($group['users']), $groups);
         asort($sizes);
 
-        $space = (int) config('access-review.users_in_mail');
+        $space = (int) $this->review->settings['users_in_mail'];
         $listed = [];
 
         foreach ($sizes as $index => $size) {
@@ -101,7 +101,7 @@ class AccessReviewNotification extends Notification
      */
     protected function url(): ?string
     {
-        $url = config('access-review.url');
+        $url = $this->review->settings['url'];
 
         return filled($url) ? url($url) : null;
     }
