@@ -3,6 +3,7 @@
 namespace Bernskiold\LaravelAccessReview\Console;
 
 use Bernskiold\LaravelAccessReview\AccessReviewManager;
+use Bernskiold\LaravelAccessReview\Exceptions\MissingRecipients;
 use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -26,7 +27,13 @@ class SendAccessReviewCommand extends Command
                 $review->rows(),
             ));
 
-            foreach ($manager->deliveries($review) as $delivery) {
+            $deliveries = $manager->deliveries($review);
+
+            if ($deliveries === []) {
+                $this->components->warn(MissingRecipients::make()->getMessage());
+            }
+
+            foreach ($deliveries as $delivery) {
                 $this->components->twoColumnDetail(
                     implode(', ', Arr::flatten($delivery['notifiable']->routes)),
                     $delivery['review']->partial ? implode(', ', $delivery['review']->roles) : 'Full review',

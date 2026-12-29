@@ -93,13 +93,14 @@ it('fails if there are no recipients', function () {
     AccessReview::send();
 })->throws(MissingRecipients::class);
 
-it('shows the review and does not send it with --dry-run', function () {
+it('shows the review and warns about missing recipients with --dry-run', function () {
     Notification::fake();
     config(['access-review.recipients' => []]);
     user('Ada Lovelace', 'Editor');
 
     $this->artisan('access-review:send', ['--dry-run' => true])
         ->expectsOutputToContain('Ada Lovelace')
+        ->expectsOutputToContain('has no recipients')
         ->assertSuccessful();
 
     Notification::assertNothingSent();
