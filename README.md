@@ -270,6 +270,8 @@ To keep a record when a review goes out, listen for the `NotificationSent` event
 
 ## Change the texts
 
+The package has the texts in English and Swedish. It uses the language of the application.
+
 ```bash
 php artisan vendor:publish --tag=access-review-views
 php artisan vendor:publish --tag=access-review-translations
