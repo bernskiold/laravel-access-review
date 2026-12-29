@@ -67,6 +67,14 @@ By default, the review has all the roles. Give a list to review only some roles.
 'roles' => ['Super Administrator', 'admin*'],
 ```
 
+Use `!` to leave a role out, for example a role that each new account gets:
+
+```php
+'roles' => ['*', '!User'],
+```
+
+This is better than a list of the important roles, because the review then includes a new role automatically. The order of the list is not important: a role with `!` is never in the review.
+
 The permissions that users have directly are always in the review, for all users. To leave them out, set `direct_permissions` to `false`.
 
 ### Different recipients for different roles

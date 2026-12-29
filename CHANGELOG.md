@@ -7,7 +7,7 @@ This file records all the important changes to `laravel-access-review`.
 - First version.
 - The package sends an access review each quarter. `frequency` changes this to monthly, half-yearly, yearly or a cron expression.
 - The review shows the users of each role, and the permissions that users have directly.
-- `roles` selects the roles, with wildcards. The review names the roles that it does not include and the roles that do not exist.
+- `roles` selects the roles, with wildcards. `!` leaves a role out. The review names the roles that it does not include and the roles that do not exist.
 - `columns` adds attributes of the user, for example the last login.
 - The e-mail has all the users in a CSV file, with empty columns for the decisions.
 - The review goes out by e-mail. To use other channels, for example Slack, extend `AccessReviewNotification`.
